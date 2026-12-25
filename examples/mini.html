@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кубик · демо</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{background:#0b1120;color:#e3f3ff;font:16px/1.5 system-ui;padding:24px}button,a{display:block;color:white;background:#127ab0;border:0;border-radius:16px;padding:14px;margin:12px 0;font:inherit;text-decoration:none}a[hidden]{display:none}</style>
+<h1>Ещё один бросок</h1><h2 id="count"></h2><p>За верный ответ вы получите одну попытку в игре. Потратьте её командой /play в боте. При выборе задания Telegram ID передаётся AdMarket.</p>
+<button onclick="load(true)">Получить рекламное задание</button><button onclick="load(false)">Обновить баланс</button>
+<p id="info"></p><a id="openAd" hidden>Открыть задание ↗</a>
+<script>
+const tg=window.Telegram.WebApp; tg.ready();
+async function load(ad){
+ openAd.hidden=true;
+ try{
+ const r=await fetch("/me?ad="+ad,{method:"POST",headers:{"X-Telegram-Init-Data":tg.initData}});
+ if(!r.ok)throw Error();
+ const v=await r.json(); count.textContent="Попыток · "+v.balance;
+ info.textContent=v.ad?"Тестовая реклама · "+v.ad.title+" — "+v.ad.body:ad?"Сейчас заданий нет.":"";
+ if(v.ad){openAd.hidden=false;openAd.onclick=()=>tg.openTelegramLink(v.ad.link)}
+ }catch{info.textContent="Откройте приложение из бота или повторите позже."}
+}load(false)
+</script></html>

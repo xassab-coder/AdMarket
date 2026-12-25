@@ -1,0 +1,358 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AdMarket · API издателя",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "publisher": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "publisher": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/v1/ads": {
+      "post": {
+        "summary": "Запрос после согласия пользователя",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ad": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            },
+                            "reward": {
+                              "type": "string"
+                            },
+                            "link": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "expires": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "body",
+                            "reward",
+                            "link",
+                            "expires"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mode": {
+                      "const": "sandbox"
+                    }
+                  },
+                  "required": [
+                    "ad",
+                    "mode"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Проверьте доступ, лимиты и состояние"
+          },
+          "422": {
+            "description": "Неверный формат"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "telegram_id": {
+                    "exclusiveMaximum": 9007199254740992,
+                    "minimum": 1,
+                    "title": "Telegram Id",
+                    "type": "integer"
+                  },
+                  "reference": {
+                    "pattern": "^[a-zA-Z0-9_-]{12,64}$",
+                    "title": "Reference",
+                    "type": "string"
+                  },
+                  "consent": {
+                    "title": "Consent",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "telegram_id",
+                  "reference",
+                  "consent"
+                ],
+                "title": "RequestAd",
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stats": {
+      "get": {
+        "summary": "Статистика площадки",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "site": {
+                      "type": "integer"
+                    },
+                    "risk": {
+                      "type": "integer"
+                    },
+                    "no_fill": {
+                      "type": "integer"
+                    },
+                    "requested": {
+                      "type": "integer"
+                    },
+                    "delivered": {
+                      "type": "integer"
+                    },
+                    "verified": {
+                      "type": "integer"
+                    },
+                    "rewarded": {
+                      "type": "integer"
+                    },
+                    "billed": {
+                      "type": "integer"
+                    },
+                    "spend": {
+                      "type": "integer"
+                    },
+                    "earned": {
+                      "type": "integer"
+                    },
+                    "commission": {
+                      "type": "integer"
+                    },
+                    "frozen": {
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "const": "sandbox"
+                    }
+                  },
+                  "required": [
+                    "site",
+                    "risk",
+                    "no_fill",
+                    "requested",
+                    "delivered",
+                    "verified",
+                    "rewarded",
+                    "billed",
+                    "spend",
+                    "earned",
+                    "commission",
+                    "frozen",
+                    "mode"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Проверьте доступ, лимиты и состояние"
+          },
+          "422": {
+            "description": "Неверный формат"
+          }
+        }
+      }
+    },
+    "/v1/test": {
+      "post": {
+        "summary": "Поставить пробное событие в очередь",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Проверьте доступ, лимиты и состояние"
+          },
+          "422": {
+            "description": "Неверный формат"
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "summary": "Следующее событие до ACK",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "integration.test",
+                        "task.verified",
+                        "publisher.credited"
+                      ]
+                    },
+                    "site": {
+                      "type": "integer"
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "mode": {
+                      "const": "sandbox"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "session": {
+                      "type": "integer"
+                    },
+                    "reward": {
+                      "type": "string"
+                    },
+                    "earned": {
+                      "type": "integer"
+                    },
+                    "unit": {
+                      "const": "TEST"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "site",
+                    "created",
+                    "mode"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-AdMarket-Time": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              },
+              "X-AdMarket-Signature": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              }
+            }
+          },
+          "403": {
+            "description": "Проверьте доступ, лимиты и состояние"
+          },
+          "422": {
+            "description": "Неверный формат"
+          },
+          "204": {
+            "description": "Очередь пуста"
+          }
+        }
+      }
+    },
+    "/v1/events/{eid}/ack": {
+      "post": {
+        "summary": "Подтвердить обработку",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Проверьте доступ, лимиты и состояние"
+          },
+          "422": {
+            "description": "Неверный формат"
+          }
+        },
+        "parameters": [
+          {
+            "name": "eid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
